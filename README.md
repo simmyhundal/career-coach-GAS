@@ -71,6 +71,7 @@ Config (Sheet2)
 | `JIRA_PROJECT_KEY` | Jira project holding the OKR epics (default: `KAN`) |
 | `ATLASSIAN_SYNC_ENABLED` | `true` to allow writes to Atlassian (default: `false`) |
 | `ATLASSIAN_DRY_RUN` | `true` to log writes instead of sending them, even when sync is enabled |
+| `CALENDAR_BLOCKS_ENABLED` | `true` to time-block open sprint stories on the "Coach plan" calendar each run (default off; `ATLASSIAN_DRY_RUN` `true` logs the plan instead) |
 
 Atlassian writes happen only when `ATLASSIAN_SYNC_ENABLED` is `true` **and** `ATLASSIAN_DRY_RUN` is not `true`. If any of the first four Atlassian keys is missing, the Atlassian code logs it and skips; the sheet flow is unaffected.
 
