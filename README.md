@@ -38,8 +38,19 @@ Config (Sheet2)
   → getActiveOKRs          — OKR sheet → task list
   → prioritizeTasksWithAI  — Gemini → ranked plan (fallback: deterministic)
   → getFeaturedProductJobs — Airtable CRM → 5 unsent job postings
-  → sendCoachEmail         — Gmail HTML + plain-text
+  → sendCoachEmail         — Gmail HTML + plain-text (only if DAILY_EMAIL_ENABLED is true; off by default)
 ```
+
+### Weekly digest (`runWeeklyDigest`, Sundays)
+
+One planning email that replaces the daily email (`weekly-digest.js`):
+
+1. Stories Done in the last 7 days, grouped by key result.
+2. Each Goals key result: current value / target, % done, % of the month gone; behind-pace ones flagged.
+3. Open stories not in an open or future sprint, as suggestions for next week's sprint.
+4. Links to the Jira project and Goals, built from `ATLASSIAN_SITE` and `JIRA_PROJECT_KEY`.
+
+It also lists Goals sync warnings, collected from a dry run of `syncGoals` (nothing is written). It goes to `USER_EMAIL` in `Sheet2`.
 
 ---
 
@@ -49,7 +60,9 @@ Config (Sheet2)
 2. **Enable services** in the GAS editor sidebar: Google Sheets API v4, Google Calendar API v3.
 3. **Script Properties:** Add all keys listed in the table below under *Project Settings → Script Properties*.
 4. **OKR sheet tab:** Create a tab named `Mon_YY` (e.g. `May_26`) in your OKR Google Sheet before the 1st of each month.
-5. **Trigger:** Set a time-driven trigger on `runDailyCoach` to fire daily between 7–8 AM.
+5. **Triggers** (Apps Script editor → Triggers → Add trigger):
+   - `runDailyCoach`: Time-driven → Day timer → 7am to 8am. It syncs counts; it sends no email unless `DAILY_EMAIL_ENABLED` is `true`.
+   - `runWeeklyDigest`: Time-driven → Week timer → Every Sunday → 5pm to 6pm. Sends the weekly digest. Run `previewWeeklyDigest()` first to see it in the log without sending.
 
 ### Script Properties (Secrets)
 
@@ -71,6 +84,7 @@ Config (Sheet2)
 | `JIRA_PROJECT_KEY` | Jira project holding the OKR epics (default: `KAN`) |
 | `ATLASSIAN_SYNC_ENABLED` | `true` to allow writes to Atlassian (default: `false`) |
 | `ATLASSIAN_DRY_RUN` | `true` to log writes instead of sending them, even when sync is enabled |
+| `DAILY_EMAIL_ENABLED` | `true` to send the old daily email again (default: `false`; the Sunday digest replaces it) |
 | `CALENDAR_BLOCKS_ENABLED` | `true` to time-block open sprint stories on the "Coach plan" calendar each run (default off; `ATLASSIAN_DRY_RUN` `true` logs the plan instead) |
 
 Atlassian writes happen only when `ATLASSIAN_SYNC_ENABLED` is `true` **and** `ATLASSIAN_DRY_RUN` is not `true`. If any of the first four Atlassian keys is missing, the Atlassian code logs it and skips; the sheet flow is unaffected.
@@ -136,8 +150,11 @@ Velocity = sum of **Estimate** points closed in a given week, visible by filteri
 # Manual sync (normally done by the deploy workflow on merge to main)
 clasp push
 
-# Test the full pipeline (sends a real email)
+# Test the full daily pipeline (sends the daily email only if DAILY_EMAIL_ENABLED is true)
 # → Run runDailyCoach() in the GAS editor
+
+# See the weekly digest in the log without sending it (read-only; Goals sync runs as a dry run)
+# → Run previewWeeklyDigest() in the GAS editor
 
 # Test Airtable job fetching only
 # → Run previewFeaturedProductJobs() in the GAS editor
