@@ -80,7 +80,7 @@ test('epic parsing: plain text, ADF string, ADF with a line before, object, none
   assert.equal(ctx.gsParseEpicKey_(adf('A daily habit, no tickets.')), null);
   assert.equal(ctx.gsParseEpicKey_(''), null);
   assert.equal(ctx.gsParseEpicKey_(null), null);
-  assert.equal(ctx.gsEpicDoneJql_('ABC-4'), 'parent = ABC-4 AND statusCategory = Done');
+  assert.equal(ctx.gsEpicDoneJql_('ABC-4'), 'parent = ABC-4 AND statusCategory = Done AND statusCategoryChangedDate >= startOfMonth()');
 });
 
 test('source resolution: manual, table beats epic, epic, none', () => {
@@ -176,7 +176,7 @@ test('sync: writes only changed Goals values, then copies Goals into the sheet',
   });
   const sheet = fakeSheet(SHEET_ROWS());
   ctx.syncGoals(sheet);
-  assert.deepEqual(calls.jql, ['parent = ABC-1 AND statusCategory = Done']); // the table beats ABC-2
+  assert.deepEqual(calls.jql, ['parent = ABC-1 AND statusCategory = Done AND statusCategoryChangedDate >= startOfMonth()']); // the table beats ABC-2
   assert.deepEqual(calls.setMetric, [['m-Cakes baked', 2], ['m-Case interviews', 2]]);
   assert.deepEqual(calls.sleep, [6000]);
   assert.deepEqual(sheet.writes, [[2, 6, 2], [3, 6, 3]]); // manual metric copied from Goals

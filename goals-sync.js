@@ -68,9 +68,13 @@ function gsParseEpicKey_(description) {
   return m ? m[1].toUpperCase() : null;
 }
 
-/** JQL for the Done stories under an epic. */
+/**
+ * JQL for the stories under an epic that moved to Done this month, so a reused epic does not carry counts over.
+ * Uses statusCategoryChangedDate, not resolved: some Done stories have no resolution date set.
+ * startOfMonth() is in the Jira user's time zone.
+ */
 function gsEpicDoneJql_(epicKey) {
-  return 'parent = ' + epicKey + ' AND statusCategory = Done';
+  return 'parent = ' + epicKey + ' AND statusCategory = Done AND statusCategoryChangedDate >= startOfMonth()';
 }
 
 /**
