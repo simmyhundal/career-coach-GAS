@@ -85,6 +85,7 @@ It also lists Goals sync warnings, collected from a dry run of `syncGoals` (noth
 | `ATLASSIAN_SYNC_ENABLED` | `true` to allow writes to Atlassian (default: `false`) |
 | `ATLASSIAN_DRY_RUN` | `true` to log writes instead of sending them, even when sync is enabled |
 | `DAILY_EMAIL_ENABLED` | `true` to send the old daily email again (default: `false`; the Sunday digest replaces it) |
+| `CALENDAR_BLOCKS_ENABLED` | `true` to time-block open sprint stories on the "Coach plan" calendar each run (default off; `ATLASSIAN_DRY_RUN` `true` logs the plan instead) |
 
 Atlassian writes happen only when `ATLASSIAN_SYNC_ENABLED` is `true` **and** `ATLASSIAN_DRY_RUN` is not `true`. If any of the first four Atlassian keys is missing, the Atlassian code logs it and skips; the sheet flow is unaffected.
 

@@ -19,8 +19,9 @@ Other workflow:
 - **Local tests:** `node --test tests/*.test.js` covers the pure helpers in `atlassian.js` and `goals-sync.js` with GAS services stubbed. `tests/**` is in `.claspignore`.
 - **Preview Atlassian:** Call `previewAtlassian()` to log this month's Goals key results and the Jira issue count without writing anything. Atlassian Script Properties are listed in the README.
 - **Preview Goals sync:** Call `previewGoalsSync()` to log what `syncGoals()` would set in Goals and in the sheet today, writing nothing.
-- **Triggers:** A time-driven GAS trigger calls `runDailyCoach()` daily at 7–8 AM, and `runWeeklyDigest()` on Sundays at 5–6 PM.
+- **Preview calendar blocks:** Call `previewCalendarBlocks()` to log which sprint stories today's run would block on the "Coach plan" calendar, writing nothing. Real blocks need Script Property `CALENDAR_BLOCKS_ENABLED` = `true`.
 - **Preview weekly digest:** Call `previewWeeklyDigest()` to log the Sunday email without sending it.
+- **Triggers:** A time-driven GAS trigger calls `runDailyCoach()` daily at 7–8 AM, and `runWeeklyDigest()` on Sundays at 5–6 PM.
 
 ## Architecture
 
