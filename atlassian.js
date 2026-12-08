@@ -23,7 +23,7 @@ const ATL_MONTH_KRS_QUERY =
   'query MonthKeyResults($containerId: ID!, $searchString: String, $after: String) { ' +
   'goals_search(containerId: $containerId, searchString: $searchString, first: 50, after: $after) { ' +
   'pageInfo { hasNextPage endCursor } ' +
-  'edges { node { id key name isArchived ' +
+  'edges { node { id key name isArchived description ' +
   'metricTargets(first: 10) { edges { node { id startValue targetValue snapshotValue { value } metric { id name type } } } } ' +
   '} } } }';
 
@@ -107,6 +107,7 @@ function atlMapMonthKeyResults_(nodes, prefix) {
       goalId: n.id,
       key: n.key,
       name: n.name,
+      description: n.description || '',
       metricTargets: ((n.metricTargets && n.metricTargets.edges) || []).map((e) => {
         const t = e.node || {};
         const metric = t.metric || {};
@@ -218,7 +219,7 @@ function jiraSearch(jql, fields) {
 
 /**
  * This month's key results ("<Mon> <YY> · ...") with their metric targets:
- * [{goalId, key, name, metricTargets:[{metricTargetId, metricId, metricName, metricType, startValue, targetValue, currentValue}]}]
+ * [{goalId, key, name, description, metricTargets:[{metricTargetId, metricId, metricName, metricType, startValue, targetValue, currentValue}]}]
  * Month is taken in the script time zone. Returns null on failure.
  */
 function getMonthKeyResults(date) {

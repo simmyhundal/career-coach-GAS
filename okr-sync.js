@@ -57,15 +57,30 @@ function runFrenchJournalOKR() {
  * JOURNAL_TAB_ID) with hardcoded defaults so no property setup is required.
  */
 function updateFrenchJournalOKR(config, sheet) {
-  const FRENCH_MONTHS = [
-    "janvier", "février", "mars", "avril", "mai", "juin",
-    "juillet", "août", "septembre", "octobre", "novembre", "décembre"
-  ];
-
   if (!sheet) {
     sheet = getCurrentOKRSheet(config);
     if (!sheet) return;
   }
+
+  const count = countFrenchJournalEntries();
+  if (count === null) return;
+
+  try {
+    updateRunningCountForKeyResult(sheet, "Journal 2+ sentences in French (Mental Health)", count);
+  } catch (e) {
+    Logger.log("French Journal Sync Error: " + e.message);
+  }
+}
+
+/**
+ * Counts this month's H1 entries in the French journal Doc tab.
+ * Returns the count, or null on error (logged). Shared by updateFrenchJournalOKR and goals-sync.js.
+ */
+function countFrenchJournalEntries() {
+  const FRENCH_MONTHS = [
+    "janvier", "février", "mars", "avril", "mai", "juin",
+    "juillet", "août", "septembre", "octobre", "novembre", "décembre"
+  ];
 
   const props = PropertiesService.getScriptProperties();
   const docId  = props.getProperty('JOURNAL_DOC_ID')  || "1OQMDDuSLubv91YeincZ7Jtx-xkKRzdv6gSTJJTk-txI";
@@ -90,7 +105,7 @@ function updateFrenchJournalOKR(config, sheet) {
 
     if (!tab) {
       Logger.log(`French Journal Sync Error: No tab matched "${tabId}". Check log above for available IDs.`);
-      return;
+      return null;
     }
 
     const body = tab.asDocumentTab().getBody();
@@ -109,10 +124,11 @@ function updateFrenchJournalOKR(config, sheet) {
     }
 
     Logger.log(`French Journal Sync: ${count} H1 entries for '${currentMonth}'.`);
-    updateRunningCountForKeyResult(sheet, "Journal 2+ sentences in French (Mental Health)", count);
+    return count;
 
   } catch (e) {
     Logger.log("French Journal Sync Error: " + e.message);
+    return null;
   }
 }
 
@@ -277,6 +293,20 @@ function previewFeaturedProductJobs() {
   return output;
 }
 
+/** Number of Responses records updated this month. Shared with goals-sync.js. */
+function countResponsesUpdatedThisMonth(records) {
+  return records.filter(r =>
+    (Number(r.fields?.["Updated Response Modified This Month"]) || 0) > 0
+  ).length;
+}
+
+/** Sum of a numeric Airtable field across records (non-numbers count as 0). Shared with goals-sync.js. */
+function sumAirtableField(records, fieldName) {
+  return records.reduce((total, record) => {
+    return total + (Number(record.fields?.[fieldName]) || 0);
+  }, 0);
+}
+
 function updateInterviewOKR(config) {
   const pat = PropertiesService.getScriptProperties().getProperty('AIRTABLE_PAT');
   const baseId = PropertiesService.getScriptProperties().getProperty('AIRTABLE_BASE_ID');
@@ -289,9 +319,7 @@ function updateInterviewOKR(config) {
   try {
     const allResponseRecords = fetchAirtableRecords(baseId, tableName, pat);
 
-    const count = allResponseRecords.filter(r =>
-      (Number(r.fields?.["Updated Response Modified This Month"]) || 0) > 0
-    ).length;
+    const count = countResponsesUpdatedThisMonth(allResponseRecords);
 
     const responseCmSum = allResponseRecords.reduce((total, record) => {
       return total + (Number(record.fields?.Response_CM) || 0);
@@ -317,15 +345,11 @@ function updateInterviewOKR(config) {
     }
 
     const meetingRecords = fetchAirtableRecords(crmBaseId, crmMeetingsTable, pat);
-    const clinicianInterviewSum = meetingRecords.reduce((total, record) => {
-      return total + (Number(record.fields?.Clinician_User_Interview_CM) || 0);
-    }, 0);
+    const clinicianInterviewSum = sumAirtableField(meetingRecords, "Clinician_User_Interview_CM");
     const practiceInterviewSum = meetingRecords.reduce((total, record) => {
       return total + (Number(record.fields?.Practice_Interview_CM) || 0);
     }, 0);
-    const soloCaseInterviewSum = meetingRecords.reduce((total, record) => {
-      return total + (Number(record.fields?.Solo_Case_Interview_CM) || 0);
-    }, 0);
+    const soloCaseInterviewSum = sumAirtableField(meetingRecords, "Solo_Case_Interview_CM");
 
     Logger.log(`Airtable CRM Sync: Found ${meetingRecords.length} meetings. Clinician sum=${clinicianInterviewSum}, Practice sum=${practiceInterviewSum}, Solo case sum=${soloCaseInterviewSum}.`);
 
