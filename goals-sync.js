@@ -201,8 +201,17 @@ function gsPlanSheetCopy_(rows, goalsValues, krToMetric) {
 
 // ---------- GAS-bound functions ----------
 
+// Warnings from this execution, so runWeeklyDigest() can show them. Logging is unchanged.
+const gsWarnings_ = [];
+
 function gsWarn_(message) {
   Logger.log('Goals sync warning: ' + message);
+  gsWarnings_.push(String(message));
+}
+
+/** Copies of the "Goals sync warning: ..." messages logged so far in this execution. */
+function getGoalsSyncWarnings() {
+  return gsWarnings_.slice();
 }
 
 /** Lazily computes the table-sourced counters. Each returns a number or null (warned). Reads each Airtable table at most once. */

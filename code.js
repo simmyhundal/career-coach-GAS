@@ -52,7 +52,12 @@ function runDailyCoach() {
   // 4.1 Pull the five most recent unsent Airtable jobs
   const featuredJobs = getFeaturedProductJobs();
 
-  // 5. Send the Email
+  // 5. Send the Email (off by default since #38: the Sunday digest replaces it; set DAILY_EMAIL_ENABLED to "true" to turn it back on)
+  const dailyEmailEnabled = String(PropertiesService.getScriptProperties().getProperty('DAILY_EMAIL_ENABLED') || '').trim().toLowerCase() === 'true';
+  if (!dailyEmailEnabled) {
+    Logger.log('Daily email skipped: DAILY_EMAIL_ENABLED is not true.');
+    return;
+  }
   const okrUrl = `https://docs.google.com/spreadsheets/d/${config.OKR_SHEET_ID}`;
   sendCoachEmail(config.USER_EMAIL, aiContent, availability, featuredJobs, okrUrl);
 }

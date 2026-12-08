@@ -19,7 +19,8 @@ Other workflow:
 - **Local tests:** `node --test tests/*.test.js` covers the pure helpers in `atlassian.js` and `goals-sync.js` with GAS services stubbed. `tests/**` is in `.claspignore`.
 - **Preview Atlassian:** Call `previewAtlassian()` to log this month's Goals key results and the Jira issue count without writing anything. Atlassian Script Properties are listed in the README.
 - **Preview Goals sync:** Call `previewGoalsSync()` to log what `syncGoals()` would set in Goals and in the sheet today, writing nothing.
-- **Trigger:** A time-driven GAS trigger calls `runDailyCoach()` daily at 7–8 AM.
+- **Triggers:** A time-driven GAS trigger calls `runDailyCoach()` daily at 7–8 AM, and `runWeeklyDigest()` on Sundays at 5–6 PM.
+- **Preview weekly digest:** Call `previewWeeklyDigest()` to log the Sunday email without sending it.
 
 ## Architecture
 
@@ -33,7 +34,7 @@ The pipeline runs top-to-bottom in `runDailyCoach()`:
    - CRM base (`AIRTABLE_BASE_ID_CRM`) — tables `Meetings` and `Jobs`, using `_CM` suffixed fields for current-month counts.
 5. **French OKR syncing** (`updateFrenchProgress`) — Reads yesterday's default calendar events for keyword matches (`FLE`, `PMF`, `pmf`, `Soignant d'aide`, `Pâtisserie`, `Preply`, `preply`) and increments the Running Count for the `French Courses` key result.
 6. **AI prioritization** (`prioritizeTasksWithAI`) — Calls Google Gemini API. Primary model from script property `GEMINI_MODEL` (default `gemini-2.0-flash`), fallback to `GEMINI_FALLBACK_MODEL`. If Gemini is unavailable or returns malformed output, `buildFallbackPlan()` runs a deterministic local fallback. The AI output is validated via `hasValidStructuredTasks()` — responses must use `### Task Name: X mins` or `### Task Name` headings exactly matching OKR task names.
-7. **Email** (`sendCoachEmail`) — Sends both plain-text and HTML versions via `GmailApp`. Markdown is converted to HTML inline; HTML is never constructed from unescaped user data.
+7. **Email** (`sendCoachEmail`) — Off by default: sent only when Script Property `DAILY_EMAIL_ENABLED` is `true`. The Sunday digest (`runWeeklyDigest` in `weekly-digest.js`) replaces it. Sends both plain-text and HTML versions via `GmailApp`. Markdown is converted to HTML inline; HTML is never constructed from unescaped user data.
 
 ## Script Properties (Secrets)
 
@@ -50,6 +51,7 @@ All secrets live in **GAS Project Settings > Script Properties** — never in co
 | `AIRTABLE_TABLE_NAME` | Interview responses table (default: `Responses`) |
 | `AIRTABLE_TABLE_NAME_JOBS` | Jobs table (default: `Jobs`) |
 | `AIRTABLE_TABLE_NAME_MEETINGS` | Meetings table (default: `Meetings`) |
+| `DAILY_EMAIL_ENABLED` | `true` to send the daily email (default: `false`) |
 
 ## Key Invariants
 
