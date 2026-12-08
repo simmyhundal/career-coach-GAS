@@ -8,9 +8,12 @@ This is a **Google Apps Script (GAS)** project — a single `code.js` file that 
 
 ## Deployment
 
-There is no local build/test/lint toolchain. Development workflow:
+- **Auto-deploy:** merging to `main` runs `.github/workflows/deploy.yml` (tests, `clasp push -f`, optional `clasp run previewGoalsSync` if secret `CLASP_RUN_ENABLED` is `true`). It never runs on `pull_request`. Secrets: `CLASPRC_JSON` (required), `GCP_PROJECT_ID`, `CLASP_RUN_ENABLED`; see README "Deploy". Never commit a project ID or credentials.
+- **CI:** `.github/workflows/ci.yml` runs the Node tests on every PR.
+
+Other workflow:
 - **Edit via GAS editor:** Copy `code.js` content directly into the Google Apps Script project at [script.google.com](https://script.google.com).
-- **Or use clasp:** `clasp push` to sync local changes to the GAS project.
+- **Or use clasp:** `clasp push` by hand only when needed; merges to `main` deploy automatically.
 - **Test manually:** Run `runDailyCoach()` from the GAS editor to execute the full pipeline. Use `Logger.log()` output in the GAS Execution Log to debug.
 - **Preview jobs only:** Call `previewFeaturedProductJobs()` to test Airtable job fetching without sending an email.
 - **Local tests:** `node --test tests/*.test.js` covers the pure helpers in `atlassian.js` and `goals-sync.js` with GAS services stubbed. `tests/**` is in `.claspignore`.

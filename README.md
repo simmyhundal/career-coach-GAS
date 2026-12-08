@@ -132,7 +132,7 @@ Velocity = sum of **Estimate** points closed in a given week, visible by filteri
 ## 🛠 Development Workflow
 
 ```bash
-# Edit code locally, then sync to GAS
+# Manual sync (normally done by the deploy workflow on merge to main)
 clasp push
 
 # Test the full pipeline (sends a real email)
@@ -152,6 +152,25 @@ clasp push
 
 # Unit tests for the pure helpers (Node 18+, local only, never pushed)
 node --test tests/*.test.js
+```
+
+### Deploy
+
+A merge to `main` deploys automatically. `.github/workflows/ci.yml` runs the tests on every PR and push to `main`. `.github/workflows/deploy.yml` runs on push to `main` (never on PRs) or by hand from the Actions tab: it runs the tests, then `clasp push -f`, then an optional read-only `clasp run previewGoalsSync`.
+
+Repo secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Required | What it is |
+|---|---|---|
+| `CLASPRC_JSON` | Yes | Contents of `~/.clasprc.json` after `clasp login` |
+| `GCP_PROJECT_ID` | For `clasp run` | Google Cloud project linked to the script, added to `.clasp.json` at runtime only |
+| `CLASP_RUN_ENABLED` | No | `true` turns on the smoke test |
+
+Refresh `CLASPRC_JSON` after logging in again:
+
+```bash
+clasp login --creds <client_secret.json> --use-project-scopes --include-clasp-scopes
+gh secret set CLASPRC_JSON < ~/.clasprc.json
 ```
 
 ### Monthly maintenance
