@@ -1,4 +1,4 @@
-// Run with: node --test tests/
+// Run with: node --test tests/*.test.js
 // Loads the GAS files into a vm context with stubbed Google services. All data here is invented.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -122,7 +122,7 @@ test('KR mapping: filters by prefix, drops archived and objectives, maps null sn
   const nodes = [
     { id: 'ari:cloud:townsquare:FAKE:goal/1', key: 'FAKE-1', name: 'Some objective', isArchived: false, metricTargets: { edges: [] } },
     {
-      id: 'ari:cloud:townsquare:FAKE:goal/2', key: 'FAKE-2', name: 'Dec 26 · Bake 3 cakes', isArchived: false,
+      id: 'ari:cloud:townsquare:FAKE:goal/2', key: 'FAKE-2', name: 'Dec 26 · Bake 3 cakes', isArchived: false, description: 'Jira epic: FAKE-90',
       metricTargets: { edges: [{ node: { id: 'mt-2', startValue: 0, targetValue: 3, snapshotValue: { value: 1 }, metric: { id: 'm-2', name: 'Cakes baked', type: 'NUMERIC' } } }] },
     },
     {
@@ -140,6 +140,8 @@ test('KR mapping: filters by prefix, drops archived and objectives, maps null sn
     startValue: 0, targetValue: 3, currentValue: 1,
   });
   assert.equal(out[1].metricTargets[0].currentValue, null);
+  assert.equal(out[0].description, 'Jira epic: FAKE-90');
+  assert.equal(out[1].description, '');
 });
 
 test('missing config: public functions log and return null without fetching', () => {

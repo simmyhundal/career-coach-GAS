@@ -147,8 +147,11 @@ clasp push
 # Read-only check of Atlassian Goals key results + Jira (writes nothing)
 # → Run previewAtlassian() in the GAS editor
 
+# Dry run of the daily Goals sync: logs what it would set in Goals and in the sheet (writes nothing)
+# → Run previewGoalsSync() in the GAS editor
+
 # Unit tests for the pure helpers (Node 18+, local only, never pushed)
-node --test
+node --test tests/*.test.js
 ```
 
 ### Monthly maintenance
