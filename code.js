@@ -39,6 +39,7 @@ function runDailyCoach() {
   updateFrenchJournalOKR(config, sheet);  // French journal entry count from Google Doc
   updateInterviewOKR(config);             // Interview prep counts from Airtable
   syncGoals(sheet);                       // Goals = source of truth; copies Goals values into Running Count (never throws)
+  syncCalendarBlocks(config);             // Time-blocks open sprint stories on the "Coach plan" calendar (#37; never throws)
 
   // 2.2 Calculate White Space
   const availability = getDailyAvailability(config);
