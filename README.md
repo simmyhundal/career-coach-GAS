@@ -64,6 +64,15 @@ Config (Sheet2)
 | `AIRTABLE_TABLE_NAME` | Interview responses table (default: `Responses`) |
 | `AIRTABLE_TABLE_NAME_JOBS` | Jobs table (default: `Jobs`) |
 | `AIRTABLE_TABLE_NAME_MEETINGS` | Meetings table (default: `Meetings`) |
+| `ATLASSIAN_SITE` | Atlassian site host, e.g. `yoursite.atlassian.net` |
+| `ATLASSIAN_EMAIL` | Atlassian account email used with the API token |
+| `ATLASSIAN_API_TOKEN` | Atlassian API token (Basic auth with the email) |
+| `ATLASSIAN_CLOUD_ID` | Site cloud ID, used to build the Goals container ID |
+| `JIRA_PROJECT_KEY` | Jira project holding the OKR epics (default: `KAN`) |
+| `ATLASSIAN_SYNC_ENABLED` | `true` to allow writes to Atlassian (default: `false`) |
+| `ATLASSIAN_DRY_RUN` | `true` to log writes instead of sending them, even when sync is enabled |
+
+Atlassian writes happen only when `ATLASSIAN_SYNC_ENABLED` is `true` **and** `ATLASSIAN_DRY_RUN` is not `true`. If any of the first four Atlassian keys is missing, the Atlassian code logs it and skips; the sheet flow is unaffected.
 
 ---
 
@@ -134,6 +143,12 @@ clasp push
 
 # Test French OKR sync only
 # → Run updateFrenchProgress() in the GAS editor
+
+# Read-only check of Atlassian Goals key results + Jira (writes nothing)
+# → Run previewAtlassian() in the GAS editor
+
+# Unit tests for the pure helpers (Node 18+, local only, never pushed)
+node --test
 ```
 
 ### Monthly maintenance

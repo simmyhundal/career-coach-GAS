@@ -13,6 +13,8 @@ There is no local build/test/lint toolchain. Development workflow:
 - **Or use clasp:** `clasp push` to sync local changes to the GAS project.
 - **Test manually:** Run `runDailyCoach()` from the GAS editor to execute the full pipeline. Use `Logger.log()` output in the GAS Execution Log to debug.
 - **Preview jobs only:** Call `previewFeaturedProductJobs()` to test Airtable job fetching without sending an email.
+- **Local tests:** `node --test` covers the pure helpers in `atlassian.js` with GAS services stubbed. `tests/**` is in `.claspignore`.
+- **Preview Atlassian:** Call `previewAtlassian()` to log this month's Goals key results and the Jira issue count without writing anything. Atlassian Script Properties are listed in the README.
 - **Trigger:** A time-driven GAS trigger calls `runDailyCoach()` daily at 7–8 AM.
 
 ## Architecture
